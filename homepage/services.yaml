@@ -80,6 +80,12 @@
         description: Subtitles
         server: my-docker
         container: bazarr
+    - File Browser:
+        icon: filebrowser.png
+        href: http://100.111.165.26:8086
+        description: Browse & delete downloads
+        server: my-docker
+        container: filebrowser
 
 - Home:
     - Home Assistant:

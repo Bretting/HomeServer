@@ -349,6 +349,29 @@ services:
     restart: unless-stopped
     # Live container logs in the browser: http://<server-ip>:8888
 
+  # File Browser: browse, download and delete files under DATA_ROOT from the
+  # browser (media, torrents, usenet). Deleting in media/ AND torrents/ is
+  # needed to actually free space for hardlinked files.
+  # First run: create the folders, then read the generated admin password:
+  #   sudo mkdir -p ${CONFIG_ROOT}/filebrowser/{database,config}
+  #   sudo chown -R ${PUID}:${PGID} ${CONFIG_ROOT}/filebrowser
+  #   docker logs filebrowser | grep -i password
+  # Log in as `admin`, then change the password under Settings > User.
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: filebrowser
+    user: "${PUID}:${PGID}"
+    volumes:
+      - ${DATA_ROOT}:/srv
+      - ${CONFIG_ROOT}/filebrowser/database:/database
+      - ${CONFIG_ROOT}/filebrowser/config:/config
+    ports:
+      - "8086:80"
+    environment:
+      - TZ=${TZ}
+    restart: unless-stopped
+    # Web UI: http://<server-ip>:8086
+
   # Homepage: one dashboard linking every service, with live status.
   # Configure via YAML in ${CONFIG_ROOT}/homepage (services.yaml, widgets.yaml).
   homepage:

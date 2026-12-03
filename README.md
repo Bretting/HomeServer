@@ -25,6 +25,7 @@ Everything is defined in [`docker-compose.yml`](./docker-compose.yml).
 | **Jellyseerr** | `jellyseerr` | Family media **request page** → *arr | `:5055` |
 | **FlareSolverr** | `flaresolverr` | Helps Prowlarr reach protected indexers | `:8191` |
 | **Recyclarr** | `recyclarr` | Auto quality profiles for Sonarr/Radarr | — |
+| **File Browser** | `filebrowser` | Browse/delete files in `DATA_ROOT` | `:8086` |
 | **Caddy** | `caddy` | Reverse proxy — `https://name.home.lan` | `:80` / `:443` |
 | **AdGuard Home** | `adguardhome` | Network-wide ad-block + local DNS | `:3000` setup → `:8083` |
 | **Samba** | `samba` | Backup share for the HA VM (LAN only) | `:445` |

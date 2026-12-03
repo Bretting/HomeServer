@@ -96,6 +96,11 @@ home.home.lan {
 	reverse_proxy homepage:3000
 }
 
+files.home.lan {
+	import lan
+	reverse_proxy filebrowser:80
+}
+
 status.home.lan {
 	import lan
 	reverse_proxy uptime-kuma:3001
