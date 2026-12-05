@@ -90,7 +90,7 @@
 - Home:
     - Home Assistant:
         icon: home-assistant.png
-        href: http://192.168.86.212:8123
+        href: http://192.168.86.212
         description: Automation (VM)
     - Mealie:
         icon: mealie.png
