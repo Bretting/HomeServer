@@ -3,3 +3,14 @@
 
 # Local scratch
 *.local
+
+# Homepage runtime-generated files
+homepage/custom.css
+homepage/custom.js
+homepage/kubernetes.yaml
+homepage/proxmox.yaml
+homepage/logs/
+
+# Local backups / secrets
+*.vpnbak
+scripts/backup.env

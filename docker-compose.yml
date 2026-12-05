@@ -136,7 +136,7 @@ services:
   # (add each app's URL + API key). First run:
   #   docker compose run --rm recyclarr config create
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:latest
+    image: ghcr.io/recyclarr/recyclarr:8
     container_name: recyclarr
     user: "${PUID}:${PGID}"
     volumes:
@@ -168,20 +168,6 @@ services:
       - ${DATA_ROOT}:/data
     ports:
       - "7878:7878"
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-    restart: unless-stopped
-
-  readarr:
-    image: lscr.io/linuxserver/readarr:develop
-    container_name: readarr
-    volumes:
-      - ${CONFIG_ROOT}/readarr:/config
-      - ${DATA_ROOT}:/data
-    ports:
-      - "8787:8787"
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -265,6 +251,7 @@ services:
   # ─────────────────────────────────────────────────────────────────
   samba:
     image: dperson/samba:latest
+    platform: linux/amd64
     container_name: samba
     command: >
       -u "${SMB_USER};${SMB_PASSWORD}"
@@ -353,7 +340,8 @@ services:
     image: ghcr.io/analogj/scrutiny:master-omnibus
     container_name: scrutiny
     cap_add:
-      - SYS_RAWIO            # add SYS_ADMIN as well if you have NVMe drives
+      - SYS_RAWIO
+      - SYS_ADMIN
     ports:
       - "8084:8080"
     volumes:
@@ -361,7 +349,8 @@ services:
       - ${CONFIG_ROOT}/scrutiny/influxdb:/opt/scrutiny/influxdb
       - /run/udev:/run/udev:ro
     devices:
-      - "/dev/sda"           # <-- edit to match your disks (lsblk); add more lines
+      - "/dev/nvme0"
+      - "/dev/nvme0n1"
       # - "/dev/sdb"
       # - "/dev/nvme0"
     restart: unless-stopped
@@ -393,5 +382,6 @@ services:
     environment:
       - TZ=${TZ}
       - WATCHTOWER_CLEANUP=true
+      - DOCKER_API_VERSION=1.44
       - WATCHTOWER_SCHEDULE=0 0 4 * * *
     restart: unless-stopped
