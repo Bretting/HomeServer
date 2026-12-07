@@ -50,9 +50,9 @@ radarr.home.lan {
 	reverse_proxy radarr:7878
 }
 
-readarr.home.lan {
+librarr.home.lan {
 	import lan
-	reverse_proxy readarr:8787
+	reverse_proxy librarr:5050
 }
 
 prowlarr.home.lan {

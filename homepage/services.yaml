@@ -82,6 +82,12 @@
         description: Books
         server: my-docker
         container: lazylibrarian
+    - Librarr:
+        icon: mdi-book-open-variant
+        href: http://100.111.165.26:5050
+        description: Books, audiobooks & manga
+        server: my-docker
+        container: librarr
     - Bazarr:
         icon: bazarr.png
         href: http://100.111.165.26:6767

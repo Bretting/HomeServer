@@ -14,6 +14,47 @@ services:
       - DOCKER_MODS=linuxserver/mods:lazylibrarian-ffmpeg
     restart: unless-stopped
 
+  # Librarr: "*arr for books" (ebooks, audiobooks, manga). Running next to
+  # LazyLibrarian for now to compare. Searches via Prowlarr, downloads via
+  # qBittorrent, hardlinks into media/books and tells Kavita to rescan.
+  # Web UI: http://<server-ip>:5050  (login = LIBRARR_USER / LIBRARR_PASSWORD)
+  librarr:
+    image: ghcr.io/jeremiahm37/librarr:latest
+    container_name: librarr
+    user: "${PUID}:${PGID}"
+    volumes:
+      - ${CONFIG_ROOT}/librarr:/config
+      - ${DATA_ROOT}:/data              # same layout as qBittorrent -> hardlinks
+    ports:
+      - "5050:5050"
+    environment:
+      - TZ=${TZ}
+      - LIBRARR_PORT=5050
+      - LIBRARR_DB_PATH=/config/librarr.db
+      - SETTINGS_FILE=/config/settings.json
+      - EBOOK_DIR=/data/media/books/ebooks
+      - AUDIOBOOK_DIR=/data/media/books/audiobooks
+      - MANGA_DIR=/data/media/books/manga
+      - INCOMING_DIR=/data/torrents/librarr/incoming
+      - MANGA_INCOMING_DIR=/data/torrents/librarr/manga-incoming
+      - IMPORT_MODE=hardlink
+      - AUTH_USERNAME=${LIBRARR_USER}
+      - AUTH_PASSWORD=${LIBRARR_PASSWORD}
+      - API_KEY=${LIBRARR_API_KEY}
+      # qBittorrent lives behind the VPN, so it is reached via gluetun
+      - TORRENT_CLIENT=qbittorrent
+      - QB_URL=http://gluetun:8080
+      - QB_USER=${QBIT_USER}
+      - QB_PASS=${QBIT_PASSWORD}
+      - QB_SAVE_PATH=/data/torrents/books
+      - QB_CATEGORY=librarr
+      - REMOVE_TORRENT_AFTER_IMPORT=false   # keep seeding
+      - PROWLARR_URL=http://prowlarr:9696
+      - PROWLARR_API_KEY=${PROWLARR_API_KEY}
+      - KAVITA_URL=http://kavita:5000
+      - KAVITA_API_KEY=${KAVITA_API_KEY:-}
+    restart: unless-stopped
+
   sabnzbd:
     image: lscr.io/linuxserver/sabnzbd:latest
     container_name: sabnzbd
