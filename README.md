@@ -13,6 +13,7 @@ Everything is defined in [`docker-compose.yml`](./docker-compose.yml).
 |---|---|---|---|
 | **Home Assistant** | *VM (HAOS)* | Home automation **+ add-on store** | `:8123` — via **Companion app** |
 | **Jellyfin** | `jellyfin` | Media server (HW transcoding) | `:8096` — via **Jellyfin app** |
+| **Tdarr** | `tdarr` | Shrinks movies & TV to HEVC (AMD GPU) | `:8265` |
 | **Kavita** | `kavita` | Read books on your phone (OPDS) | `:5000` — via reader apps |
 | **qBittorrent** | `qbittorrent` | Torrent client (behind VPN) | `:8080` |
 | **Gluetun** | `gluetun` | VPN tunnel for all torrent traffic | — |
@@ -139,6 +140,64 @@ Manage everything from then on in the **Dockge** UI at `:5001`.
     `CHANGE_ME` with your server IP and `HAOS_IP` with the HA VM's IP. This is
     your daily landing page.
 13. **Mealie** (`:9925`) — create the admin account; import recipes by URL.
+14. **Tdarr** (`:8265`): see [Shrinking the media library](#shrinking-the-media-library-tdarr) below.
+
+## Shrinking the media library (Tdarr)
+
+Tdarr re-encodes movies and TV to **HEVC (H.265)** on the AMD GPU, so a
+25 GB remux typically ends up around 4-8 GB. It works through the library in
+the background, one file at a time, and only swaps a file in once the new
+version is finished and actually smaller.
+
+**Before the first start**
+
+```bash
+# 1. Find the render group's ID and put it in .env as RENDER_GID
+getent group render | cut -d: -f3
+
+# 2. Create the work folder (same disk as the media)
+sudo mkdir -p /srv/data/transcode_cache && sudo chown -R $USER:$USER /srv/data/transcode_cache
+
+# 3. Check the GPU can ENCODE HEVC (look for VAProfileHEVCMain ... VAEntrypointEncSlice)
+sudo apt-get install -y vainfo && vainfo 2>/dev/null | grep -i hevc
+```
+
+If step 3 shows no `EncSlice` line for HEVC, the GPU is too old to encode
+HEVC. Tdarr still works on the CPU (`libx265`), but a single movie can then
+take many hours: in that case use H.264 on the GPU instead, or let it run
+overnight only.
+
+**In the web UI** (`:8265`)
+
+1. **Libraries** → add `Movies` with source `/media/movies` and transcode
+   cache `/temp`. Repeat for `TV` (`/media/tv`). Leave folder watching on so
+   new downloads are picked up automatically.
+2. **Flows** → create a flow from the *Video* template (or build it):
+   `Input File` → `Check Video Codec` (skip if already `hevc`) →
+   `Begin Command` → `Set Video Encoder` (`hevc`, hardware encoding **on**,
+   hardware type `vaapi`, quality ~`25`) → `Set Container` (`mkv`) →
+   `Execute` → `Compare File Size Ratio` (keep only if smaller) →
+   `Replace Original File`. Attach the flow to both libraries.
+3. **Nodes** (`laptop`) → set **GPU transcode workers to 1** and all other
+   workers to 0 or 1. More than one at a time will make the laptop crawl and
+   fight with Jellyfin.
+4. Optional: under the node's schedule, only allow transcoding at night.
+
+**Things to know**
+
+- **Hardlinks / seeding:** a downloaded file lives in both `torrents/` and
+  `media/` as one hardlinked copy. Once Tdarr replaces the `media/` copy, the
+  torrent copy is a separate full-size file until qBittorrent removes it. Set
+  a **seeding limit** in qBittorrent (Options → BitTorrent → ratio/time, then
+  *Remove torrent and its files*) or the space is not actually freed.
+- **Sonarr/Radarr** notice the new file on their next refresh. If you'd rather
+  they don't re-grab a "better" release afterwards, turn **Upgrades Allowed**
+  off in the quality profile.
+- **Grabbing smaller releases to begin with** is the cheapest fix of all: in
+  Recyclarr/Radarr, avoid the *Remux* qualities and pick a profile like
+  *HD Bluray + WEB* so new movies arrive at a few GB instead of 25+.
+- Re-encoding is lossy. Keep the quality value at 22-26; lower means bigger
+  and better.
 
 ## Backups (do this!)
 

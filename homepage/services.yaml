@@ -30,6 +30,15 @@
         description: Request movies & shows
         server: my-docker
         container: jellyseerr
+    - Tdarr:
+        icon: tdarr.png
+        href: http://100.111.165.26:8265
+        description: Shrinks movies & TV (HEVC)
+        server: my-docker
+        container: tdarr
+        # widget:
+        #   type: tdarr
+        #   url: http://tdarr:8265
     - Kavita:
         icon: kavita.png
         href: http://100.111.165.26:5000

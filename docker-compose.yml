@@ -38,6 +38,42 @@ services:
     # Web UI: http://<server-ip>:8096
     # After setup: Dashboard > Playback > enable VAAPI transcoding.
 
+  # Tdarr: shrinks the library by re-encoding movies & TV to HEVC (H.265)
+  # on the AMD GPU (VAAPI). A 25 GB remux typically ends up 4-8 GB with
+  # no visible loss on a TV. Works through the library in the background,
+  # one file at a time, and only replaces a file once the new one is done.
+  # Setup steps: README.md > "Shrinking the media library (Tdarr)".
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:latest
+    container_name: tdarr
+    volumes:
+      - ${CONFIG_ROOT}/tdarr/server:/app/server
+      - ${CONFIG_ROOT}/tdarr/configs:/app/configs
+      - ${CONFIG_ROOT}/tdarr/logs:/app/logs
+      - ${DATA_ROOT}/media:/media
+      - ${DATA_ROOT}/transcode_cache:/temp   # work dir; needs room for ~1 file
+    devices:
+      - /dev/dri:/dev/dri        # AMD GPU for VAAPI encoding
+    group_add:
+      - "${RENDER_GID}"          # lets the container use /dev/dri/renderD128
+    ports:
+      - "8265:8265"              # web UI
+      - "8266:8266"              # server port (for extra worker nodes)
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK_SET=002
+      - serverIP=0.0.0.0
+      - serverPort=8266
+      - webUIPort=8265
+      - internalNode=true        # run a worker inside this container
+      - inContainer=true
+      - ffmpegVersion=7
+      - nodeName=laptop
+    restart: unless-stopped
+    # Web UI: http://<server-ip>:8265
+
   # ─────────────────────────────────────────────────────────────────
   #  BOOKS  (reader apps connect over OPDS)
   # ─────────────────────────────────────────────────────────────────

@@ -25,6 +25,11 @@ jellyfin.home.lan {
 	reverse_proxy jellyfin:8096
 }
 
+tdarr.home.lan {
+	import lan
+	reverse_proxy tdarr:8265
+}
+
 books.home.lan {
 	import lan
 	reverse_proxy kavita:5000
