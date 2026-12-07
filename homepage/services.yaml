@@ -5,8 +5,7 @@
 # depending on which Wi-Fi/LAN you're on. Every device that opens the
 # dashboard must have Tailscale running and be logged into the tailnet.
 #
-# ► Home Assistant still uses 192.168.86.212 — replace it with the HA VM's LAN IP
-#   once that VM is built (it's not on the tailnet itself).
+# ► Home Assistant runs in its own VM with its own Tailscale IP (100.89.79.123).
 # ► Prefer names? Once Caddy + AdGuard are up, swap the hrefs for the
 #   https://name.home.lan addresses from caddy/Caddyfile.
 #
@@ -99,7 +98,7 @@
 - Home:
     - Home Assistant:
         icon: home-assistant.png
-        href: http://192.168.86.212
+        href: http://100.89.79.123/
         description: Automation (VM)
     - Mealie:
         icon: mealie.png
